@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "Bank Saving System API",
+    "_postman_id": "bss-collection-001",
+    "description": "Full API Collection for Bank Saving System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/admin-login",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"admin\", \"id\": \"admin123\" }"
+            }
+          }
+        },
+        {
+          "name": "Customer Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/customer-login",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Budi\", \"id\": \"1\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get All",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers"
+          }
+        },
+        {
+          "name": "Get By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/customers/1"
+          }
+        },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Budi\" }"
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/customers/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Budi Updated\" }"
+            }
+          }
+        },
+        {
+          "name": "Delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/customers/1"
+          }
+        }
+      ]
+    }
+  ]
+}

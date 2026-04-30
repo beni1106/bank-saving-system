@@ -1,0 +1,543 @@
+{
+  "info": {
+    "name": "Bank Saving System API",
+    "description": "API Collection untuk Bank Saving System — mencakup Auth, Customer, Account, Deposito Types, Transactions, dan Dashboard.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "bank-saving-system-v1"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "account_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "deposito_type_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/admin-login", "host": ["{{base_url}}"], "path": ["auth", "admin-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"admin\",\n  \"id\": \"admin123\"\n}"
+            },
+            "description": "Login sebagai admin. Credentials hardcoded: name=admin, id=admin123."
+          }
+        },
+        {
+          "name": "Admin Login — Wrong Credentials",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/admin-login", "host": ["{{base_url}}"], "path": ["auth", "admin-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"admin\",\n  \"id\": \"wrong\"\n}"
+            },
+            "description": "Edge case: credentials salah → expect 401."
+          }
+        },
+        {
+          "name": "Customer Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/customer-login", "host": ["{{base_url}}"], "path": ["auth", "customer-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"id\": \"1\"\n}"
+            },
+            "description": "Login sebagai customer. name dan id harus cocok dengan data di database."
+          }
+        },
+        {
+          "name": "Customer Login — Not Found",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/customer-login", "host": ["{{base_url}}"], "path": ["auth", "customer-login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ghost User\",\n  \"id\": \"999\"\n}"
+            },
+            "description": "Edge case: customer tidak ditemukan → expect 401."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/customers", "host": ["{{base_url}}"], "path": ["customers"] },
+            "description": "Ambil semua data customer."
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers", "host": ["{{base_url}}"], "path": ["customers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\"\n}"
+            },
+            "description": "Buat customer baru."
+          }
+        },
+        {
+          "name": "Create Customer — Duplicate Name",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers", "host": ["{{base_url}}"], "path": ["customers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\"\n}"
+            },
+            "description": "Edge case: nama sudah terdaftar → expect 409."
+          }
+        },
+        {
+          "name": "Create Customer — Name Too Long",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers", "host": ["{{base_url}}"], "path": ["customers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}"
+            },
+            "description": "Edge case: nama lebih dari 100 karakter → expect 400."
+          }
+        },
+        {
+          "name": "Create Customer — SQL Injection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers", "host": ["{{base_url}}"], "path": ["customers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"'; DROP TABLE customers; --\"\n}"
+            },
+            "description": "Edge case: SQL injection attempt → expect 400 dari sanitizeInput middleware."
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["customers", "{{customer_id}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\"\n}"
+            },
+            "description": "Update nama customer by ID."
+          }
+        },
+        {
+          "name": "Update Customer — Not Found",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/customers/999", "host": ["{{base_url}}"], "path": ["customers", "999"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ghost\"\n}"
+            },
+            "description": "Edge case: customer tidak ditemukan → expect 404."
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["customers", "{{customer_id}}"] },
+            "description": "Hapus customer by ID."
+          }
+        },
+        {
+          "name": "Delete Customer — Still Has Accounts",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["customers", "{{customer_id}}"] },
+            "description": "Edge case: customer masih punya account aktif → expect 400."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Get All Accounts",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/accounts", "host": ["{{base_url}}"], "path": ["accounts"] },
+            "description": "Ambil semua accounts."
+          }
+        },
+        {
+          "name": "Get Accounts by Customer",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/accounts?customer_id={{customer_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["accounts"],
+              "query": [{ "key": "customer_id", "value": "{{customer_id}}" }]
+            },
+            "description": "Filter accounts by customer_id."
+          }
+        },
+        {
+          "name": "Get Account by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/accounts/{{account_id}}", "host": ["{{base_url}}"], "path": ["accounts", "{{account_id}}"] },
+            "description": "Ambil detail account by ID."
+          }
+        },
+        {
+          "name": "Get Account by ID — Not Found",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/accounts/999", "host": ["{{base_url}}"], "path": ["accounts", "999"] },
+            "description": "Edge case: account tidak ditemukan → expect 404."
+          }
+        },
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/accounts", "host": ["{{base_url}}"], "path": ["accounts"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"deposito_type_id\": {{deposito_type_id}}\n}"
+            },
+            "description": "Buat account baru untuk customer."
+          }
+        },
+        {
+          "name": "Create Account — Customer Not Found",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/accounts", "host": ["{{base_url}}"], "path": ["accounts"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 999,\n  \"deposito_type_id\": 1\n}"
+            },
+            "description": "Edge case: customer tidak ada → expect 404."
+          }
+        },
+        {
+          "name": "Update Account",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/accounts/{{account_id}}", "host": ["{{base_url}}"], "path": ["accounts", "{{account_id}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deposito_type_id\": 2\n}"
+            },
+            "description": "Update deposito type pada account."
+          }
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/accounts/{{account_id}}", "host": ["{{base_url}}"], "path": ["accounts", "{{account_id}}"] },
+            "description": "Hapus account by ID."
+          }
+        },
+        {
+          "name": "Delete Account — Has Transactions",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/accounts/{{account_id}}", "host": ["{{base_url}}"], "path": ["accounts", "{{account_id}}"] },
+            "description": "Edge case: account masih punya transaksi → expect 400."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deposito Types",
+      "item": [
+        {
+          "name": "Get All Deposito Types",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/deposito-types", "host": ["{{base_url}}"], "path": ["deposito-types"] },
+            "description": "Ambil semua tipe deposito."
+          }
+        },
+        {
+          "name": "Create Deposito Type",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/deposito-types", "host": ["{{base_url}}"], "path": ["deposito-types"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Deposito Bronze\",\n  \"yearly_return\": 3\n}"
+            },
+            "description": "Buat tipe deposito baru. yearly_return dalam persen (contoh: 3 = 3%)."
+          }
+        },
+        {
+          "name": "Create Deposito Type — Negative Return",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/deposito-types", "host": ["{{base_url}}"], "path": ["deposito-types"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Deposito Minus\",\n  \"yearly_return\": -5\n}"
+            },
+            "description": "Edge case: yearly_return negatif → expect 400."
+          }
+        },
+        {
+          "name": "Create Deposito Type — Zero Return",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/deposito-types", "host": ["{{base_url}}"], "path": ["deposito-types"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Deposito Zero\",\n  \"yearly_return\": 0\n}"
+            },
+            "description": "Edge case: yearly_return = 0% → proses normal, interest = 0."
+          }
+        },
+        {
+          "name": "Update Deposito Type",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/deposito-types/{{deposito_type_id}}", "host": ["{{base_url}}"], "path": ["deposito-types", "{{deposito_type_id}}"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Deposito Silver\",\n  \"yearly_return\": 5\n}"
+            },
+            "description": "Update nama dan yearly_return deposito."
+          }
+        },
+        {
+          "name": "Delete Deposito Type",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{base_url}}/deposito-types/{{deposito_type_id}}", "host": ["{{base_url}}"], "path": ["deposito-types", "{{deposito_type_id}}"] },
+            "description": "Hapus tipe deposito by ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Deposit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/deposit", "host": ["{{base_url}}"], "path": ["transactions", "deposit"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 1000000,\n  \"date\": \"2025-01-01\"\n}"
+            },
+            "description": "Setor dana ke account. Menambah balance."
+          }
+        },
+        {
+          "name": "Deposit — Amount Zero",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/deposit", "host": ["{{base_url}}"], "path": ["transactions", "deposit"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 0,\n  \"date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: amount = 0 → expect 400."
+          }
+        },
+        {
+          "name": "Deposit — Amount Negative",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/deposit", "host": ["{{base_url}}"], "path": ["transactions", "deposit"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": -500,\n  \"date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: amount negatif → expect 400."
+          }
+        },
+        {
+          "name": "Deposit — Amount Excessive Decimal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/deposit", "host": ["{{base_url}}"], "path": ["transactions", "deposit"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 1000.001,\n  \"date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: desimal lebih dari 2 angka → expect 400."
+          }
+        },
+        {
+          "name": "Deposit — Invalid Date",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/deposit", "host": ["{{base_url}}"], "path": ["transactions", "deposit"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 500000,\n  \"date\": \"bukan-tanggal\"\n}"
+            },
+            "description": "Edge case: format tanggal tidak valid → expect 400."
+          }
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/withdraw", "host": ["{{base_url}}"], "path": ["transactions", "withdraw"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 500000,\n  \"date\": \"2025-04-01\",\n  \"start_date\": \"2025-01-01\"\n}"
+            },
+            "description": "Tarik dana dari account. Otomatis hitung bunga berdasarkan jumlah bulan dan yearly_return deposito.\n\nRumus:\n- months = selisih bulan start_date ke date (minimal 1)\n- interest = balance × months × (yearly_return/100/12)\n- ending_balance = balance - amount + interest"
+          }
+        },
+        {
+          "name": "Withdraw — Insufficient Balance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/withdraw", "host": ["{{base_url}}"], "path": ["transactions", "withdraw"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 99999999,\n  \"date\": \"2025-04-01\",\n  \"start_date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: amount > balance → expect 400."
+          }
+        },
+        {
+          "name": "Withdraw — Balance Is Zero",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/withdraw", "host": ["{{base_url}}"], "path": ["transactions", "withdraw"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 100000,\n  \"date\": \"2025-04-01\",\n  \"start_date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: balance = 0 → expect 400 dengan pesan 'Saldo anda saat ini kosong'."
+          }
+        },
+        {
+          "name": "Withdraw — Date Before Start Date",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/withdraw", "host": ["{{base_url}}"], "path": ["transactions", "withdraw"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 100000,\n  \"date\": \"2025-01-01\",\n  \"start_date\": \"2025-04-01\"\n}"
+            },
+            "description": "Edge case: tanggal withdraw sebelum start_date → expect 400."
+          }
+        },
+        {
+          "name": "Withdraw — Same Day (Minimal 1 Bulan)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/transactions/withdraw", "host": ["{{base_url}}"], "path": ["transactions", "withdraw"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": {{account_id}},\n  \"amount\": 100000,\n  \"date\": \"2025-01-01\",\n  \"start_date\": \"2025-01-01\"\n}"
+            },
+            "description": "Edge case: same day deposit & withdraw → sistem hitung minimal 1 bulan bunga."
+          }
+        },
+        {
+          "name": "Get Transactions by Account",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/transactions?account_id={{account_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["transactions"],
+              "query": [{ "key": "account_id", "value": "{{account_id}}" }]
+            },
+            "description": "Ambil semua transaksi untuk account tertentu."
+          }
+        },
+        {
+          "name": "Get Transactions — Missing account_id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/transactions", "host": ["{{base_url}}"], "path": ["transactions"] },
+            "description": "Edge case: account_id tidak dikirim → expect 400."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dashboard/stats", "host": ["{{base_url}}"], "path": ["dashboard", "stats"] },
+            "description": "Ambil statistik dashboard: total customers, accounts, balance, deposito types, transactions."
+          }
+        },
+        {
+          "name": "Get Recent Transactions",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/dashboard/recent-transactions", "host": ["{{base_url}}"], "path": ["dashboard", "recent-transactions"] },
+            "description": "Ambil 10 transaksi terbaru dengan detail customer dan deposito info."
+          }
+        }
+      ]
+    }
+  ]
+}
